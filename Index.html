@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <title>Detektif Literasi: Menyelamatkan Kristal Pengetahuan di Negeri Literasia</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        fantasy: {
+                            sky: '#7dd3fc',
+                            lavender: '#c084fc',
+                            mint: '#6ee7b7',
+                            peach: '#fed7aa',
+                            cream: '#fef3c7',
+                            gold: '#fbbf24',
+                            deepBlue: '#1e3a8a',
+                            darkViolet: '#3b0764'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            overflow: hidden;
+            background: #0f172a;
+            touch-action: manipulation;
+            -webkit-touch-callout: none;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.8)); }
+            50% { filter: drop-shadow(0 0 25px rgba(251, 191, 36, 1)); }
+        }
+        @keyframes charBreathe {
+            0%, 100% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.02) translateY(-4px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        .animate-glow {
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+        .animate-breathe {
+            animation: charBreathe 3.5s ease-in-out infinite;
+        }
+        .fantasy-panel {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            border: 3px solid rgba(251, 191, 36, 0.6);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 2px 5px rgba(255, 255, 255, 0.8);
+        }
+        .fantasy-button {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: 2px solid #fef3c7;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4), inset 0 2px 3px rgba(255, 255, 255, 0.5);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fantasy-button:hover, .fantasy-button:active {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.6), inset 0 2px 3px rgba(255, 255, 255, 0.8);
+        }
+        .notebook-paper {
+            background: #fffbeb;
+            background-image: linear-gradient(#fef3c7 1px, transparent 1px);
+            background-size: 100% 32px;
+            border-left: 4px solid #f87171;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(254, 243, 199, 0.5);
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="h-full w-full flex flex-col justify-between items-center select-none overflow-hidden m-0 p-0">
+
+    <!-- MAIN GAME CONTAINER -->
+    <div id="game-container" class="relative w-full h-full max-w-[1440px] max-h-[900px] flex flex-col overflow-hidden shadow-2xl bg-slate-900">
+
+        <!-- AUDIO & SOUND CONTROLLER -->
+        <audio id="bgm" loop>
+            <source src="https://actions.google.com/sounds/v1/ambiences/magical_forest.ogg" type="audio/ogg">
+        </audio>
+
+        <!-- TOP HUD (Visible in Map & Missions) -->
+        <header id="top-hud" class="hidden absolute top-0 left-0 right-0 z-40 px-6 py-4 flex justify-between items-center pointer-events-auto bg-gradient-to-b from-slate-900/80 to-transparent">
+            <!-- Left: Detective ID -->
+            <div class="flex items-center gap-3 bg-slate-900/70 border-2 border-amber-400/60 rounded-full px-5 py-2 text-white shadow-lg backdrop-blur-md">
+                <div id="hud-char-icon" class="w-9 h-9 rounded-full bg-amber-500 flex items-center justify-center text-lg font-bold shadow-inner">🕵️</div>
+                <div>
+                    <div id="hud-name" class="font-display font-bold text-amber-300 text-sm tracking-wide">DETEKTIF RARA</div>
+                    <div class="text-xs text-sky-200">Kelas V • Negeri Literasia</div>
+                </div>
+            </div>
+
+            <!-- Right: Score & Stars & Notebook Button -->
+            <div class="flex items-center gap-3">
+                <button onclick="openNotebook()" class="fantasy-button px-4 py-2 rounded-full text-white font-display text-sm flex items-center gap-2 cursor-pointer shadow-lg">
+                    <i class="fa-solid fa-book-open"></i> Catatan Detektif
+                </button>
+                <div class="bg-slate-900/70 border-2 border-amber-400/60 rounded-full px-5 py-2 text-white shadow-lg backdrop-blur-md flex items-center gap-4">
+                    <div>
+                        <span class="text-xs text-amber-200 block">SKOR</span>
+                        <span id="hud-score" class="font-display font-bold text-amber-400 text-lg">0</span>
+                    </div>
+                    <div class="border-l border-slate-600 pl-4">
+                        <span class="text-xs text-amber-200 block">BINTANG</span>
+                        <div id="hud-stars" class="flex text-amber-400 text-sm">
+                            <i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i><i class="fa-regular fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="toggleSound()" id="sound-btn" class="w-11 h-11 rounded-full bg-slate-800 border-2 border-amber-400/60 text-amber-400 flex items-center justify-center hover:bg-slate-700 transition shadow-lg cursor-pointer">
+                    <i id="sound-icon" class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== SCENE 1: HOME GERBANG NEGERI LITERASIA ==================== -->
+        <div id="scene-home" class="scene absolute inset-0 flex flex-col justify-between p-6 md:p-12 z-20 bg-cover bg-center transition-opacity duration-700" style="background-image: linear-gradient(rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.6)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80');">
+            <!-- Floating Magic Particles & Clouds -->
+            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                <div class="absolute top-10 left-1/4 w-32 h-32 bg-sky-400/10 rounded-full blur-2xl animate-float"></div>
+                <div class="absolute bottom-20 right-1/4 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
+            </div>
+
+            <!-- Header Title -->
+            <div class="text-center mt-6 z-10">
+                <div class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-xs md:text-sm font-semibold tracking-wider mb-3 backdrop-blur-md animate-glow">
+                    ✨ PETUALANGAN LITERASI ANAK INDONESIA ✨
+                </div>
+                <h1 class="font-display text-4xl md:text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-500 drop-shadow-[0_4px_10px_rgba(0,0,0,0.8)]">
+                    DETEKTIF LITERASI
+                </h1>
+                <p class="text-sky-100 text-base md:text-xl font-medium mt-2 drop-shadow-md">
+                    “Menyelamatkan Kristal Pengetahuan di Negeri Literasia”
+                </p>
+            </div>
+
+            <!-- Center Fantasy Identity Scroll / Card -->
+            <div class="self-center w-full max-w-md fantasy-panel p-6 md:p-8 rounded-3xl z-10 animate-breathe">
+                <div class="text-center mb-5">
+                    <h3 class="font-display text-xl text-slate-800 font-bold mb-1">Kartu Identitas Detektif</h3>
+                    <p class="text-xs text-slate-500">Masukkan nama dan kelasmu sebelum memasuki gerbang ajaib</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Nama Detektif Muda</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-amber-600"><i class="fa-solid fa-user-detective"></i></span>
+                            <input type="text" id="input-name" placeholder="Contoh: Budi Santoso" class="w-full pl-10 pr-4 py-3 bg-amber-50/70 border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500 text-slate-800 font-semibold shadow-inner text-sm md:text-base">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1">Kelas</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-amber-600"><i class="fa-solid fa-graduation-cap"></i></span>
+                            <input type="text" id="input-class" value="Kelas V SD" class="w-full pl-10 pr-4 py-3 bg-amber-50/70 border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500 text-slate-800 font-semibold shadow-inner text-sm md:text-base">
+                        </div>
+                    </div>
+                    <button onclick="goToCharacterSelection()" class="w-full fantasy-button py-4 rounded-xl text-white font-display font-bold text-lg tracking-wide shadow-xl flex items-center justify-center gap-3 cursor-pointer">
+                        <span>MULAI PETUALANGAN</span> <i class="fa-solid fa-arrow-right-long"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer info -->
+            <div class="text-center text-xs text-slate-300/80 z-10 pb-2">
+                Didesain khusus untuk Siswa Kelas V SD • Membaca Pemahaman & Analisis Teks (HOTS)
+            </div>
+        </div>
+
+        <!-- ==================== SCENE 2: PILIH KARAKTER ==================== -->
+        <div id="scene-character" class="scene absolute inset-0 hidden flex flex-col justify-between p-6 md:p-10 z-20 bg-cover bg-center transition-opacity duration-700" style="background-image: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.85)), url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80');">
+            <div class="text-center mt-2 z-10">
+                <h2 class="font-display text-3xl md:text-5xl font-extrabold text-amber-300 drop-shadow-md">PILIH DETEKTIFMU!</h2>
+                <p class="text-sky-200 text-sm md:text-base mt-1">“Siapa yang akan menemanimu memecahkan misteri di Negeri Literasia?”</p>
+            </div>
+
+            <!-- 3 Character Cards Container -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl w-full mx-auto z-10 px-4">
+                <!-- RARA -->
+                <div onclick="selectCharacter('Rara', 'Detektif Ceria & Penuh Rasa Ingin Tahu', '🕵️‍♀️')" id="char-card-Rara" class="char-card bg-slate-900/80 border-3 border-amber-400/40 rounded-3xl p-6 text-center cursor-pointer transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] flex flex-col items-center justify-between group">
+                    <div class="relative w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-b from-sky-400 to-indigo-600 flex items-center justify-center text-6xl md:text-7xl shadow-inner mb-4 group-hover:animate-bounce">
+                        🕵️‍♀️
+                        <div class="absolute -bottom-2 bg-amber-500 text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow">RARA</div>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-amber-300 mb-1">RARA</h3>
+                        <p class="text-xs text-sky-100 italic mb-3">“Siap mencari petunjuk dengan penuh semangat!”</p>
+                        <div class="inline-block bg-sky-900/60 border border-sky-400/40 text-sky-200 text-xs px-3 py-1.5 rounded-lg">
+                            Detektif Penuh Rasa Ingin Tahu
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NARA -->
+                <div onclick="selectCharacter('Nara', 'Detektif Teliti & Jeli Menemukan Bukti', '👩‍🔬')" id="char-card-Nara" class="char-card bg-slate-900/80 border-3 border-amber-400/40 rounded-3xl p-6 text-center cursor-pointer transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] flex flex-col items-center justify-between group">
+                    <div class="relative w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-b from-emerald-400 to-teal-700 flex items-center justify-center text-6xl md:text-7xl shadow-inner mb-4 group-hover:animate-bounce">
+                        👩‍🔬
+                        <div class="absolute -bottom-2 bg-amber-500 text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow">NARA</div>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-amber-300 mb-1">NARA</h3>
+                        <p class="text-xs text-sky-100 italic mb-3">“Perhatikan setiap detail sekecil apa pun.”</p>
+                        <div class="inline-block bg-emerald-900/60 border border-emerald-400/40 text-emerald-200 text-xs px-3 py-1.5 rounded-lg">
+                            Detektif Pengamat
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BIMO -->
+                <div onclick="selectCharacter('Bimo', 'Detektif Berani & Suka Berpetualang', '👦')" id="char-card-Bimo" class="char-card bg-slate-900/80 border-3 border-amber-400/40 rounded-3xl p-6 text-center cursor-pointer transition-all duration-300 hover:scale-105 hover:border-amber-400 hover:shadow-[0_0_25px_rgba(251,191,36,0.5)] flex flex-col items-center justify-between group">
+                    <div class="relative w-32 h-32 md:w-40 md:h-40 rounded-full bg-gradient-to-b from-amber-400 to-orange-600 flex items-center justify-center text-6xl md:text-7xl shadow-inner mb-4 group-hover:animate-bounce">
+                        👦
+                        <div class="absolute -bottom-2 bg-amber-500 text-slate-900 text-xs font-bold px-3 py-1 rounded-full shadow">BIMO</div>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-amber-300 mb-1">BIMO</h3>
+                        <p class="text-xs text-sky-100 italic mb-3">“Ayo kita pecahkan kasusnya bersama-sama!”</p>
+                        <div class="inline-block bg-amber-900/60 border border-amber-400/40 text-amber-200 text-xs px-3 py-1.5 rounded-lg">
+                            Detektif Petualang
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirm Button -->
+            <div class="text-center z-10 pb-4">
+                <button onclick="confirmCharacter()" id="btn-confirm-char" disabled class="fantasy-button opacity-50 cursor-not-allowed px-10 py-4 rounded-2xl text-white font-display font-bold text-lg tracking-wider shadow-2xl">
+                    PILIH DETEKTIF INI
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== SCENE 3: PETA NEGERI LITERASIA ==================== -->
+        <div id="scene-map" class="scene absolute inset-0 hidden flex flex-col justify-between p-6 md:p-8 z-20 bg-cover bg-center transition-opacity duration-700" style="background-image: url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80');">
+            <!-- Top Map Title -->
+            <div class="text-center mt-12 z-10">
+                <h2 class="font-display text-3xl md:text-4xl font-extrabold text-amber-300 drop-shadow-md">PETA NEGERI LITERASIA</h2>
+                <p class="text-sky-100 text-xs md:text-sm">Pilih misi penyelidikan untuk menyelamatkan Kristal Pengetahuan!</p>
+            </div>
+
+            <!-- Interactive Map Nodes Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl w-full mx-auto z-10 my-auto px-4">
+                <!-- MISSION 1 -->
+                <div onclick="startMission(1)" class="fantasy-panel rounded-3xl p-6 text-center cursor-pointer hover:scale-105 transition transform shadow-2xl border-4 border-amber-400 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-16 h-16 mx-auto bg-amber-500/20 rounded-full flex items-center justify-center text-3xl mb-3 text-amber-500 group-hover:scale-110 transition">
+                            🏛️
+                        </div>
+                        <span class="text-xs font-bold text-amber-600 bg-amber-100 px-3 py-1 rounded-full">MISI 1 • TERBUKA</span>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mt-2">Teluk Kiluan & Nelayan</h3>
+                        <p class="text-xs text-slate-600 mt-1">Menyelidiki ekosistem laut dan cara menangkap ikan yang benar.</p>
+                    </div>
+                    <div class="mt-6">
+                        <button class="w-full fantasy-button py-3 rounded-xl text-white font-display font-bold text-sm shadow-md">
+                            MULAI INVESTIGASI 🔍
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MISSION 2 -->
+                <div id="node-mission-2" onclick="startMission(2)" class="fantasy-panel rounded-3xl p-6 text-center cursor-pointer hover:scale-105 transition transform shadow-2xl border-4 border-slate-300 opacity-90 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-16 h-16 mx-auto bg-emerald-500/20 rounded-full flex items-center justify-center text-3xl mb-3 text-emerald-600 group-hover:scale-110 transition">
+                            🌳
+                        </div>
+                        <span id="badge-m2" class="text-xs font-bold text-slate-600 bg-slate-200 px-3 py-1 rounded-full">TERKUKCI 🔒</span>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mt-2">Desa Geneng & Bukit Ampyangan</h3>
+                        <p class="text-xs text-slate-600 mt-1">Mengungkap perjuangan Mbah Sadiman menghijaukan bukit.</p>
+                    </div>
+                    <div class="mt-6">
+                        <button id="btn-m2" disabled class="w-full bg-slate-300 text-slate-500 py-3 rounded-xl font-display font-bold text-sm shadow-inner cursor-not-allowed">
+                            SELESAIKAN MISI 1 DULU
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MISSION 3 -->
+                <div id="node-mission-3" onclick="startMission(3)" class="fantasy-panel rounded-3xl p-6 text-center cursor-pointer hover:scale-105 transition transform shadow-2xl border-4 border-slate-300 opacity-90 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-16 h-16 mx-auto bg-sky-500/20 rounded-full flex items-center justify-center text-3xl mb-3 text-sky-600 group-hover:scale-110 transition">
+                            🐢
+                        </div>
+                        <span id="badge-m3" class="text-xs font-bold text-slate-600 bg-slate-200 px-3 py-1 rounded-full">TERKUKCI 🔒</span>
+                        <h3 class="font-display text-xl font-bold text-slate-800 mt-2">Pantai Penyu Mo</h3>
+                        <p class="text-xs text-slate-600 mt-1">Mempelajari siklus hidup dan perlindungan penyu laut.</p>
+                    </div>
+                    <div class="mt-6">
+                        <button id="btn-m3" disabled class="w-full bg-slate-300 text-slate-500 py-3 rounded-xl font-display font-bold text-sm shadow-inner cursor-not-allowed">
+                            SELESAIKAN MISI 2 DULU
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Bottom Bar -->
+            <div class="text-center pb-4 z-10">
+                <button onclick="goToHome()" class="bg-slate-800/80 border-2 border-amber-400/60 text-amber-300 px-6 py-2.5 rounded-full font-display text-sm hover:bg-slate-700 transition shadow-lg">
+                    <i class="fa-solid fa-arrow-rotate-left mr-2"></i> Kembali ke Gerbang Utama
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== SCENE 4: GAMEPLAY / MISI & KWL ==================== -->
+        <div id="scene-mission" class="scene absolute inset-0 hidden flex flex-col justify-between p-4 md:p-8 z-20 bg-slate-900/95 overflow-y-auto custom-scrollbar">
+            <!-- Mission Header -->
+            <div class="flex justify-between items-center max-w-4xl w-full mx-auto mb-4 bg-slate-800/80 border border-amber-400/40 rounded-2xl px-6 py-3 shadow-lg">
+                <div>
+                    <span id="mission-step-indicator" class="text-xs font-bold text-amber-400 uppercase tracking-wider">TAHAP 1: OBSERVASI GAMBAR</span>
+                    <h3 id="mission-title" class="font-display text-lg md:text-xl font-bold text-white">Misi 1: Teluk Kiluan</h3>
+                </div>
+                <button onclick="backToMap()" class="bg-amber-500/20 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30 px-4 py-2 rounded-xl text-xs font-display font-bold transition">
+                    <i class="fa-solid fa-map mr-1"></i> Kembali ke Peta
+                </button>
+            </div>
+
+            <!-- Mission Main Dynamic Content Area -->
+            <div id="mission-content-area" class="max-w-4xl w-full mx-auto fantasy-panel rounded-3xl p-6 md:p-8 shadow-2xl my-auto">
+                <!-- Dynamically injected via JavaScript -->
+            </div>
+        </div>
+
+        <!-- ==================== SCENE 5: CINEMATIC REWARD & ENDING ==================== -->
+        <div id="scene-reward" class="scene absolute inset-0 hidden flex flex-col justify-center items-center p-6 md:p-12 z-30 bg-slate-950/90 backdrop-blur-md">
+            <div class="fantasy-panel max-w-xl w-full rounded-3xl p-8 text-center shadow-2xl animate-breathe">
+                <div class="w-24 h-24 mx-auto bg-amber-400/20 border-4 border-amber-400 rounded-full flex items-center justify-center text-5xl mb-4 text-amber-500 animate-glow">
+                    🏆
+                </div>
+                <h2 id="reward-heading" class="font-display text-3xl font-extrabold text-slate-800 mb-2">MISI BERHASIL DISELESAIKAN!</h2>
+                <p id="reward-subtext" class="text-sm text-slate-600 mb-6">Kamu berhasil menyelamatkan pecahan Kristal Pengetahuan dan membuktikan kecerdasanmu sebagai Detektif Literasi!</p>
+
+                <!-- Stats summary -->
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 mb-6 flex justify-around items-center">
+                    <div>
+                        <span class="text-xs text-slate-500 block">SKOR MISI</span>
+                        <span id="reward-score" class="font-display font-extrabold text-amber-600 text-2xl">100</span>
+                    </div>
+                    <div class="border-l border-amber-200 pl-6">
+                        <span class="text-xs text-slate-500 block">BINTANG DIDAPAT</span>
+                        <div id="reward-stars" class="flex text-amber-500 text-lg mt-1">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reflection Text Area -->
+                <div class="mb-5 text-left">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">💡 Apa yang kamu pelajari dari kasus ini?</label>
+                    <textarea id="reflection-text" rows="2" class="w-full p-3 bg-amber-50/70 border-2 border-amber-300 rounded-xl focus:outline-none focus:border-amber-500 text-sm text-slate-700 shadow-inner custom-scrollbar" placeholder="Tuliskan pelajaran penting yang kamu dapatkan..."></textarea>
+                </div>
+
+                <!-- Reflection & Satisfaction -->
+                <div class="mb-6 text-left">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-2">💛 Bagaimana perasaanmu saat bermain Detektif Literasi?</label>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <button onclick="selectEmoji('😍', this)" class="emoji-btn p-3 bg-amber-50 border-2 border-amber-200 rounded-2xl text-2xl hover:scale-110 transition">😍</button>
+                        <button onclick="selectEmoji('😊', this)" class="emoji-btn p-3 bg-amber-50 border-2 border-amber-200 rounded-2xl text-2xl hover:scale-110 transition">😊</button>
+                        <button onclick="selectEmoji('😐', this)" class="emoji-btn p-3 bg-amber-50 border-2 border-amber-200 rounded-2xl text-2xl hover:scale-110 transition">😐</button>
+                        <button onclick="selectEmoji('😕', this)" class="emoji-btn p-3 bg-amber-50 border-2 border-amber-200 rounded-2xl text-2xl hover:scale-110 transition">😕</button>
+                    </div>
+                </div>
+
+                <button onclick="proceedFromReward()" class="w-full fantasy-button py-4 rounded-2xl text-white font-display font-bold text-lg shadow-xl cursor-pointer">
+                    LANJUTKAN PERJALANAN 🗺️
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DETECTIVE NOTEBOOK MODAL -->
+    <div id="notebook-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="notebook-paper max-w-2xl w-full max-h-[85vh] rounded-3xl p-6 md:p-8 shadow-2xl overflow-y-auto custom-scrollbar relative border-4 border-amber-400">
+            <button onclick="closeNotebook()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-red-500 text-white font-bold flex items-center justify-center hover:bg-red-600 transition shadow">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-6">
+                <span class="text-xs font-bold text-red-600 bg-red-100 px-3 py-1 rounded-full uppercase tracking-widest">RAHASIA NEGARA LITERASIA</span>
+                <h2 class="font-display text-3xl font-extrabold text-slate-800 mt-2">Buku Catatan Detektif</h2>
+                <p id="notebook-owner" class="text-xs text-slate-600">Pemilik: Detektif Rara • Kelas V SD</p>
+            </div>
+
+            <!-- KWL Tabs Content -->
+            <div class="space-y-6">
+                <!-- KNOW -->
+                <div class="bg-white/90 border-2 border-amber-300 rounded-2xl p-4 shadow-sm">
+                    <h3 class="font-display font-bold text-amber-700 flex items-center gap-2 mb-2">
+                        <span>🔍</span> K — KNOW (Apa yang sudah diketahui)
+                    </h3>
+                    <ul id="notebook-know-list" class="text-xs md:text-sm text-slate-700 space-y-2 list-disc pl-5">
+                        <li>Belum ada catatan pengetahuan awal. Mulai misi untuk mencatat!</li>
+                    </ul>
+                </div>
+
+                <!-- WANT TO KNOW -->
+                <div class="bg-white/90 border-2 border-sky-300 rounded-2xl p-4 shadow-sm">
+                    <h3 class="font-display font-bold text-sky-700 flex items-center gap-2 mb-2">
+                        <span>❓</span> W — WANT TO KNOW (Pertanyaan / Dugaan Awal)
+                    </h3>
+                    <ul id="notebook-want-list" class="text-xs md:text-sm text-slate-700 space-y-2 list-disc pl-5">
+                        <li>Belum ada pertanyaan awal tersimpan.</li>
+                    </ul>
+                </div>
+
+                <!-- LEARNED -->
+                <div class="bg-white/90 border-2 border-emerald-300 rounded-2xl p-4 shadow-sm">
+                    <h3 class="font-display font-bold text-emerald-700 flex items-center gap-2 mb-2">
+                        <span>💡</span> L — LEARNED (Temuan & Refleksi)
+                    </h3>
+                    <ul id="notebook-learned-list" class="text-xs md:text-sm text-slate-700 space-y-2 list-disc pl-5">
+                        <li>Belum ada temuan investigasi tersimpan.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="closeNotebook()" class="fantasy-button px-8 py-3 rounded-xl text-white font-display font-bold text-sm shadow">
+                    TUTUP BUKU CATATAN
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BACK TO READING MODAL -->
+    <div id="reading-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="fantasy-panel max-w-3xl w-full max-h-[85vh] rounded-3xl p-6 md:p-8 shadow-2xl overflow-y-auto custom-scrollbar relative">
+            <button onclick="closeReadingModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-amber-500 text-slate-900 font-bold flex items-center justify-center hover:bg-amber-600 transition shadow">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="text-center mb-4">
+                <span class="text-xs font-bold text-amber-600 bg-amber-100 px-3 py-1 rounded-full uppercase tracking-widest">ARSIP BACAAN KASUS</span>
+                <h3 id="modal-reading-title" class="font-display text-2xl font-bold text-slate-800 mt-2">Judul Teks Bacaan</h3>
+            </div>
+            <div id="modal-reading-content" class="bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-6 text-slate-800 text-sm md:text-base leading-relaxed space-y-4 mb-6">
+                <!-- Injected text -->
+            </div>
+            <div class="text-center">
+                <button onclick="closeReadingModal()" class="fantasy-button px-8 py-3 rounded-xl text-white font-display font-bold text-sm shadow">
+                    KEMBALI KE SOAL <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FEEDBACK MODAL -->
+    <div id="feedback-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="fantasy-panel max-w-md w-full rounded-3xl p-6 md:p-8 shadow-2xl text-center relative border-4" id="feedback-modal-content">
+            <div id="feedback-icon" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow">
+            </div>
+            <h3 id="feedback-title" class="font-display text-2xl font-bold mb-2"></h3>
+            <p id="feedback-msg" class="text-sm text-slate-700 mb-6"></p>
+            <button onclick="closeFeedbackModal()" class="fantasy-button px-8 py-3 rounded-xl text-white font-display font-bold text-sm shadow w-full">
+                LANJUTKAN
+            </button>
+        </div>
+    </div>
+
+    <!-- SOUND & GAME LOGIC SCRIPT -->
+    <script>
+        // --- WEB AUDIO API SOUND SYSTEM ---
+        class SoundFX {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+            playTone(freq, type, duration, gainVal = 0.1) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            }
+            click() { this.playTone(587.33, 'sine', 0.08, 0.08); } // D5 soft chime
+            success() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.frequency.setValueAtTime(f, now + i * 0.08);
+                        gain.gain.setValueAtTime(0.1, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.3);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.3);
+                    });
+                } catch(e){}
+            }
+            wrong() { this.playTone(220, 'triangle', 0.25, 0.1); }
+            portal() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.5);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } catch(e){}
+            }
+        }
+        const sfx = new SoundFX();
+
+        function toggleSound() {
+            sfx.enabled = !sfx.enabled;
+            const icon = document.getElementById('sound-icon');
+            const bgm = document.getElementById('bgm');
+            if (sfx.enabled) {
+                icon.className = "fa-solid fa-volume-high";
+                bgm.play().catch(e => {});
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                bgm.pause();
+            }
+        }
+
+        // --- GAME STATE ---
+        let gameState = {
+            playerName: "Detektif Muda",
+            playerClass: "Kelas V SD",
+            character: "Rara",
+            charIcon: "🕵️‍♀️",
+            score: 0,
+            stars: 0,
+            currentMission: 1,
+            unlockedMission2: false,
+            unlockedMission3: false,
+            notebook: {
+                know: [],
+                want: [],
+                learned: []
+            },
+            missionProgress: {
+                step: 1, // 1: Observe/Illustration, 2: KNOW, 3: Prediction/Soal Awal, 4: Reading, 5: Investigation/Questions (1 to 5), 6: LEARNED, 7: Reflection
+                currentQuestionIndex: 0,
+                selectedAnswers: {},
+                savedQuestionIndex: 0
+            }
+        };
+
+        // --- MISSION DATA (Validated with official material) ---
+        const missionsData = {
+            1: {
+                title: "Misi 1: Teluk Kiluan & Ekosistem Laut",
+                illustration: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
+                readingTitle: "Kisah Rako dan Maro si Nelayan",
+                readingText: `Rako nelayan yang malas. Saat mencari ikan, ia selalu menggunakan bom ikan untuk menghancurkan terumbu karang yang banyak ikannya. Setelah bom meledak, Rako mengambil ikan-ikan yang mati terapung karena bom itu.<br><br>Sementara, Maro, ia nelayan yang rajin. Ia rela seharian berada di tengah laut untuk mencari ikan dengan jaring yang sederhana untuk hidup.<br><br>Rako suka menertawakan Maro. "Buat apa kamu capai-capai seharian menebar jaring di tengah laut, Maro? Toh, hasilnya cuma sedikit dibandingkan aku. Yang cuma mengebom sekali sudah dapat ikan banyak sekali!"<br><br>Maro menjawab. "Biarlah, Kak. Walaupun hasil yang kudapat sedikit, ini adalah cara yang baik dan tidak merusak lingkungan alam." "Ha-ha-ha... Kamu sok peduli kepada alam!" ujar Rako mencibir.<br><br>Keesokan hari, Rako tetap mencari ikan dengan cara mengebom terumbu karang di laut. Hasil yang didapat memang berlimpah. Namun, semakin lama, semakin banyak kerusakan pada terumbu karang di lautan sekitar Teluk Kiluan. Karena sering merusak alam, Rako akhirnya terkena batunya. Suatu hari, saat ia berada di lautan untuk mengebom terumbu karang, bom tiba-tiba meledak di tangannya sendiri. Bom itu melukai tangan dan wajahnya! Rako mengalami cedera pada tangan dan wajah akibat bom ikan.`,
+                predictionQ: {
+                    text: "Berdasarkan gambar ekosistem laut tersebut, menurutmu apa yang akan terjadi jika nelayan menangkap ikan dengan cara yang merusak lingkungan (seperti memakai bahan peledak)?",
+                    options: [
+                        { text: "Terumbu karang akan hancur dan alat berbahaya tersebut bisa melukai nelayan itu sendiri.", correct: true },
+                        { text: "Hasil tangkapan ikan akan terus melimpah ruah dan laut menjadi semakin subur.", correct: false },
+                        { text: "Ikan-ikan laut akan dengan cepat membangun terumbu karang baru yang lebih kuat.", correct: false },
+                        { text: "Nelayan akan dengan mudah memelihara semua ikan liar tersebut di dalam jaring.", correct: false }
+                    ]
+                },
+                questions: [
+                    {
+                        type: "multiple",
+                        q: "1. Apa pekerjaan Rako dalam cerita tersebut?",
+                        options: ["Petani", "Nelayan", "Pedagang", "Peternak"],
+                        answer: 1, // Index of B (Nelayan)
+                        explanation: "Berdasarkan teks, Rako dan Maro diceritakan sebagai nelayan yang mencari ikan di laut."
+                    },
+                    {
+                        type: "multiple",
+                        q: "2. Apa alat yang digunakan Maro untuk menangkap ikan?",
+                        options: ["Bom ikan", "Tombak", "Jaring sederhana", "Pancing"],
+                        answer: 2, // Index of C (Jaring sederhana)
+                        explanation: "Teks menyatakan Maro rela seharian mencari ikan dengan menggunakan jaring yang sederhana."
+                    },
+                    {
+                        type: "multiple",
+                        q: "3. Di manakah Rako mencari ikan?",
+                        options: ["Di sungai", "Di danau", "Di kolam", "Di laut"],
+                        answer: 3, // Index of D (Di laut)
+                        explanation: "Rako mencari ikan di lautan sekitar Teluk Kiluan."
+                    },
+                    {
+                        type: "multiple",
+                        q: "4. Siapakah yang menggunakan bom untuk menangkap ikan?",
+                        options: ["Rako", "Maro", "Rako dan Maro", "Tidak ada tokoh yang menggunakan bom"],
+                        answer: 0, // Index of A (Rako)
+                        explanation: "Dalam cerita, Rako selalu menggunakan bom ikan yang merusak terumbu karang."
+                    },
+                    {
+                        type: "multiple",
+                        q: "5. Bagian tubuh manakah yang terluka akibat ledakan bom ikan?",
+                        options: ["Kaki dan lutut Rako", "Tangan dan wajah Rako", "Kepala dan kaki Rako", "Punggung dan bahu Rako"],
+                        answer: 1, // Index of B (Tangan dan wajah Rako)
+                        explanation: "Bom yang meledak di tangannya sendiri melukai tangan dan wajah Rako."
+                    }
+                ]
+            },
+            2: {
+                title: "Misi 2: Desa Geneng & Bukit Ampyangan",
+                illustration: "https://images.unsplash.com/photo-1542273917363-3b1817f69a2d?auto=format&fit=crop&w=1200&q=80",
+                readingTitle: "Berkunjung ke Desa Geneng, Kampung Sang Pahlawan Penghijauan",
+                readingText: `Matahari belum terbit, tetapi aku dan teman-temanku sudah berada di Bukit Ampyangan. Kami sudah mendaki sedari pukul empat subuh tadi. Misi kami adalah melihat Matahari terbit dari atas bukit ini. Menurut yang kudengar, dulunya bukit ini gundul karena penebangan liar. Akibatnya, mata air mengering. Lalu seorang lelaki bernama Mbah Sadiman, punya ide untuk menanam bukit ini kembali. Orang-orang banyak yang bilang kalau Mbah Sadiman gila. Ini karena ia rela menjual kambing demi membeli bibit beringin! Selama 25 tahun terakhir ini ia menghabiskan waktu untuk menanami seluruh bukit. Menurutku, itu luar biasa. Aku tak bisa membayangkan seorang diri menanami area bukit seluas 250 hektare.<br><br>Aku baru tahu tentang bukit ini saat membaca sebuah berita di majalah Aku Anak Pintar, dua tahun lalu. Semua berita tentangnya menarik minatku! Akhirnya hari ini aku dan teman-teman ada di sini. Jam terus bergerak. Di timur, semburat Matahari mulai muncul. Cahayanya merekah di antara pepohonan beringin yang ditanam Mbah Sadiman. Udara sejuk dan dingin. Kurapatkan jaket. Diam-diam merasa berterima kasih pada kerja keras Mbah Sadiman yang telah menanam dan merawat ribuan beringin di bukit ini.`,
+                predictionQ: {
+                    text: "Menurutmu, apa manfaat menanam kembali bukit yang gundul bagi kelestarian alam?",
+                    options: [
+                        { text: "Memulihkan mata air, menyejukkan udara, dan mencegah erosi.", correct: true },
+                        { text: "Membuat kawasan bukit menjadi gersang dan panas.", correct: false },
+                        { text: "Menghilangkan seluruh hewan dan tumbuhan di sekitar bukit.", correct: false },
+                        { text: "Menambah polusi udara di sekitar desa.", correct: false }
+                    ]
+                },
+                questions: [
+                    {
+                        type: "multiple",
+                        q: "1. Bagaimana perubahan kondisi Bukit Ampyangan setelah kegiatan yang dilakukan Mbah Sadiman?",
+                        options: [
+                            "Dahulu dipenuhi pepohonan, kemudian menjadi gundul karena Mbah Sadiman menebang pohon.",
+                            "Dahulu gundul akibat penebangan liar, kemudian ditanami ribuan pohon beringin oleh Mbah Sadiman.",
+                            "Dahulu merupakan tempat wisata, kemudian berubah menjadi kawasan penebangan liar.",
+                            "Dahulu dipenuhi pohon beringin, kemudian seluruh pohonnya diganti dengan tanaman lain."
+                        ],
+                        answer: 1, // B
+                        explanation: "Bukit yang dulunya gundul akibat penebangan liar kini ditanami ribuan pohon beringin oleh Mbah Sadiman."
+                    },
+                    {
+                        type: "complex",
+                        q: "2. Apa saja tindakan yang dilakukan Mbah Sadiman untuk menghijaukan Bukit Ampyangan? (Pilih tindakan yang benar dalam cerita)",
+                        options: [
+                            "Menjual kambing untuk membeli bibit beringin.",
+                            "Menghabiskan waktu selama 25 tahun untuk menanami bukit.",
+                            "Menanam dan merawat ribuan pohon beringin.",
+                            "Mengajak pengunjung untuk menebang pohon di sekitar bukit."
+                        ],
+                        answer: [0, 1, 2], // A, B, C
+                        explanation: "Mbah Sadiman menjual kambing, menanami selama 25 tahun, serta merawat ribuan beringin."
+                    },
+                    {
+                        type: "matching",
+                        q: "3. Pasangkan tindakan Mbah Sadiman dengan maknanya yang tepat!",
+                        pairs: [
+                            { item: "Menjual kambing untuk beli bibit", match: "Menunjukkan kesediaan mengorbankan sesuatu demi lingkungan" },
+                            { item: "Menanami bukit selama 25 tahun", match: "Menunjukkan ketekunan dalam mencapai tujuan jangka panjang" },
+                            { item: "Merawat ribuan pohon beringin", match: "Menunjukkan tanggung jawab menjaga kelestarian alam" }
+                        ],
+                        answer: [0, 1, 2],
+                        explanation: "Pengorbanan, ketekunan, dan tanggung jawab tercermin jelas dalam aksi Mbah Sadiman."
+                    },
+                    {
+                        type: "ordering",
+                        q: "4. Urutkan peristiwa berikut sesuai dengan rangkaian kejadian dalam teks!",
+                        steps: [
+                            "Mbah Sadiman menanam dan merawat ribuan pohon beringin.",
+                            "Bukit Ampyangan menjadi gundul akibat penebangan liar.",
+                            "Mbah Sadiman menjual kambing untuk membeli bibit beringin.",
+                            "Bukit Ampyangan dipenuhi pepohonan beringin yang sejuk."
+                        ],
+                        answer: [1, 2, 0, 3], // 2 -> 3 -> 1 -> 4
+                        explanation: "Urutan runtut: Bukit gundul -> Jual kambing -> Menanam beringin -> Bukit asri sejuk."
+                    },
+                    {
+                        type: "multiple",
+                        q: "5. Apa kesimpulan mengenai sikap Mbah Sadiman meskipun banyak orang menganggapnya tidak masuk akal?",
+                        options: [
+                            "Ingin membuktikan bahwa dirinya lebih hebat dari masyarakat.",
+                            "Tetap berusaha memperbaiki lingkungan meskipun menghadapi pandangan negatif.",
+                            "Menanam pohon agar mendapat pujian dari pengunjung.",
+                            "Melakukan penghijauan karena dipaksa oleh warga sekitar."
+                        ],
+                        answer: 1, // B
+                        explanation: "Mbah Sadiman tetap gigih memperbaiki lingkungan walau sempat dianggap gila oleh orang lain."
+                    }
+                ]
+            },
+            3: {
+                title: "Misi 3: Pantai Penyu Mo",
+                illustration: "https://images.unsplash.com/photo-1518467166778-b88f373ffec7?auto=format&fit=crop&w=1200&q=80",
+                readingTitle: "Perjalanan Mo si Penyu Bertelur",
+                readingText: `Mo, si penyu, melalui perjalanan jauh menuju pulau tempat ia dilahirkan. Setelah melalui perjalanan yang panjang dan berbahaya, ia akhirnya mendarat. Saat itu Matahari sudah terbenam, tetapi udara masih terasa hangat. Ombak bergulung tenang mengantar setiap kayuhan kaki Mo. Di pantai inilah ia menetas bertahun-tahun lalu. Waktu sudah berlalu lama, tetapi Mo masih ingat hangat dan lembutnya pasir yang ia lewati dulu.<br><br>Mo sampai di hamparan pasir. Kakinya yang serupa sirip menggerakkan tubuhnya yang besar di atas pasir. Ia mencari tempat yang aman untuk bertelur. Tempat itu ada di atas garis pasang laut tertinggi. Mo perlu menaruh telurnya di sana. Bila tidak, saat air pasang bisa-bisa telurnya akan hanyut.<br><br>Setelah menemukan lokasi yang aman, Mo mulai menggali sarang. Ia menggali dengan kaki belakangnya. Proses ini memerlukan waktu yang tidak sebentar. Lamanya antara satu hingga tiga jam. Dengan hati-hati, ia menggali lubang yang cukup dalam untuk menampung telurnya. Setelah sarangnya siap, Mo mulai meletakkan telur-telurnya satu per satu. Jumlah seluruh telurnya mencapai sekitar 100 butir.<br><br>Seusai bertelur, Mo menutupi telur-telurnya dengan pasir. Ia perlu menyembunyikan semua telurnya dari pandangan pemangsa. Setelah sarangnya tertutup, Mo merasa lelah. Ia perlu kembali ke laut. Air laut yang hangat akan membasuh letihnya. Ubur-ubur dan ikan kecil juga bisa mengisi perutnya yang lapar. Perlahan ia menyeret tubuhnya kembali ke lautan. Di bawah langit malam yang penuh bintang, ia tinggalkan telur-telurnya yang tersembunyi aman.<br><br>Mo kemudian mencapai air laut. Ia siap memulai petualangan baru di laut lepas. Di pantai itu telur-telurnya terperam dalam pasir yang hangat selama 60 hari. Suhu pasir berperan penting dalam menentukan jenis kelamin bayi penyu. Pasir yang lebih sejuk menghasilkan lebih banyak penyu jantan, sementara pasir yang lebih hangat akan melahirkan lebih banyak penyu betina. Jika suhu bumi terus menghangat karena perubahan iklim, akan lebih banyak penyu betina yang akan lahir. Setelah 60 hari, tepatnya saat Mo sudah berada di jauh di tengah samudra, telur-telur Mo mulai menetas. Bayi-bayi Mo kemudian merangkak keluar dari sarang mereka. Mereka semua menuju laut.`,
+                predictionQ: {
+                    text: "Menurutmu, mengapa penyu harus meletakkan telurnya di atas garis pasang laut tertinggi?",
+                    options: [
+                        { text: "Agar telur tidak hanyut tersapu ombak saat air pasang.", correct: true },
+                        { text: "Agar telur mudah ditemukan oleh hewan pemangsa.", correct: false },
+                        { text: "Agar telur terkena terik matahari secara langsung sepanjang hari.", correct: false },
+                        { text: "Agar bayi penyu bisa langsung berenang saat baru bertelur.", correct: false }
+                    ]
+                },
+                questions: [
+                    {
+                        type: "multiple",
+                        q: "1. Mengapa keputusan Mo membuat sarang di atas garis pasang laut tertinggi sudah tepat?",
+                        options: [
+                            "Agar telur tidak mudah hanyut.",
+                            "Agar telur terkena ombak setiap saat.",
+                            "Agar telur terendam air laut.",
+                            "Agar telur berada dekat dengan ombak."
+                        ],
+                        answer: 0, // A
+                        explanation: "Posisi di atas garis pasang tertinggi mencegah telur hanyut tersapu air pasang laut."
+                    },
+                    {
+                        type: "complex",
+                        q: "2. Tindakan Mo manakah yang tepat untuk menjaga keselamatan telurnya? (Pilih semua yang benar)",
+                        options: [
+                            "Membuat sarang di atas garis pasang laut tertinggi.",
+                            "Menggali lubang yang cukup dalam untuk menampung telur.",
+                            "Menutupi telur dengan pasir agar tidak terlihat oleh pemangsa.",
+                            "Membiarkan telur terbuka agar mudah ditemukan pemangsa."
+                        ],
+                        answer: [0, 1, 2], // A, B, C
+                        explanation: "Mo memilih tempat aman, menggali lubang dalam, dan menutupinya dengan pasir."
+                    },
+                    {
+                        type: "matching",
+                        q: "3. Pasangkan setiap pernyataan mengenai suhu pasir dan penyu dengan penilaian yang tepat!",
+                        pairs: [
+                            { item: "Pasir lebih sejuk hasilkan penyu jantan", match: "Tepat" },
+                            { item: "Pasir lebih hangat hasilkan penyu jantan", match: "Tidak Tepat" },
+                            { item: "Suhu bumi meningkat, penyu betina berpotensi meningkat", match: "Tepat" }
+                        ],
+                        answer: [0, 1, 2],
+                        explanation: "Suhu pasir menentukan jenis kelamin: sejuk untuk jantan, hangat untuk betina."
+                    },
+                    {
+                        type: "ordering",
+                        q: "4. Urutkan tindakan berikut untuk menjaga keselamatan telur penyu!",
+                        steps: [
+                            "Membiarkan telur terbuka sehingga mudah terlihat pemangsa.",
+                            "Membuat sarang di atas garis pasang laut tertinggi.",
+                            "Menutupi telur dengan pasir setelah bertelur.",
+                            "Meletakkan telur di area berisiko terkena air pasang."
+                        ],
+                        answer: [1, 2, 3, 0], // b -> c -> d -> a
+                        explanation: "Urutan dari paling tepat sampai paling berisiko."
+                    },
+                    {
+                        type: "multiple",
+                        q: "5. Bagaimana tanggapan yang menunjukkan penghargaan terhadap perjuangan Mo?",
+                        options: [
+                            "Perjuangan Mo patut dihargai karena menempuh perjalanan jauh dan menjaga telurnya.",
+                            "Mo seharusnya berhenti menggali sarang ketika merasa lelah.",
+                            "Perjalanan Mo tidak penting karena ia kembali ke laut.",
+                            "Mo seharusnya meninggalkan telurnya tanpa ditutup pasir."
+                        ],
+                        answer: 0, // A
+                        explanation: "Perjuangan Mo menunjukkan ketekunan dan naluri keibuan yang luar biasa."
+                    }
+                ]
+            }
+        };
+
+        // --- NAVIGATION & SCENE CONTROLLER ---
+        function switchScene(sceneId) {
+            document.querySelectorAll('.scene').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sceneId).classList.remove('hidden');
+
+            const hud = document.getElementById('top-hud');
+            if (sceneId === 'scene-map' || sceneId === 'scene-mission') {
+                hud.classList.remove('hidden');
+                updateHUD();
+            } else {
+                hud.classList.add('hidden');
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-name').innerText = `DETEKTIF ${gameState.character.toUpperCase()}`;
+            document.getElementById('hud-score').innerText = gameState.score;
+            let starsHtml = '';
+            for(let i=1; i<=5; i++) {
+                if(i <= gameState.stars) {
+                    starsHtml += '<i class="fa-solid fa-star text-amber-400"></i>';
+                } else {
+                    starsHtml += '<i class="fa-regular fa-star text-slate-400"></i>';
+                }
+            }
+            document.getElementById('hud-stars').innerHTML = starsHtml;
+        }
+
+        // --- STEP 1: HOME TO CHARACTER SELECTION ---
+        function goToCharacterSelection() {
+            const nameInput = document.getElementById('input-name').value.trim();
+            const classInput = document.getElementById('input-class').value.trim();
+            if(!nameInput) {
+                alertCustom("Mohon masukkan nama detektif terlebih dahulu!");
+                return;
+            }
+            gameState.playerName = nameInput;
+            gameState.playerClass = classInput || "Kelas V SD";
+            sfx.click();
+            switchScene('scene-character');
+        }
+
+        function selectCharacter(charName, charDesc, icon) {
+            gameState.character = charName;
+            gameState.charIcon = icon;
+            sfx.click();
+            document.querySelectorAll('.char-card').forEach(card => {
+                card.classList.remove('border-amber-400', 'scale-105', 'shadow-[0_0_25px_rgba(251,191,36,0.8)]');
+                card.classList.add('border-amber-400/40');
+            });
+            const selectedCard = document.getElementById(`char-card-${charName}`);
+            selectedCard.classList.remove('border-amber-400/40');
+            selectedCard.classList.add('border-amber-400', 'scale-105', 'shadow-[0_0_25px_rgba(251,191,36,0.8)]');
+
+            const confirmBtn = document.getElementById('btn-confirm-char');
+            confirmBtn.disabled = false;
+            confirmBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function confirmCharacter() {
+            sfx.portal();
+            switchScene('scene-map');
+            updateMapNodes();
+        }
+
+        function backToMap() {
+            sfx.click();
+            switchScene('scene-map');
+            updateMapNodes();
+        }
+
+        function updateMapNodes() {
+            if(gameState.unlockedMission2) {
+                document.getElementById('node-mission-2').classList.remove('opacity-90', 'border-slate-300');
+                document.getElementById('node-mission-2').classList.add('border-emerald-400');
+                document.getElementById('badge-m2').innerText = "TERBUKA ✨";
+                document.getElementById('badge-m2').className = "text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full";
+                const btnM2 = document.getElementById('btn-m2');
+                btnM2.disabled = false;
+                btnM2.className = "w-full fantasy-button py-3 rounded-xl text-white font-display font-bold text-sm shadow-md";
+                btnM2.innerText = "MULAI INVESTIGASI 🔍";
+            }
+            if(gameState.unlockedMission3) {
+                document.getElementById('node-mission-3').classList.remove('opacity-90', 'border-slate-300');
+                document.getElementById('node-mission-3').classList.add('border-sky-400');
+                document.getElementById('badge-m3').innerText = "TERBUKA ✨";
+                document.getElementById('badge-m3').className = "text-xs font-bold text-sky-700 bg-sky-100 px-3 py-1 rounded-full";
+                const btnM3 = document.getElementById('btn-m3');
+                btnM3.disabled = false;
+                btnM3.className = "w-full fantasy-button py-3 rounded-xl text-white font-display font-bold text-sm shadow-md";
+                btnM3.innerText = "MULAI INVESTIGASI 🔍";
+            }
+        }
+
+        // --- MISSION ENGINE & KWL WORKFLOW ---
+        function startMission(mNum) {
+            if(mNum === 2 && !gameState.unlockedMission2) {
+                sfx.wrong();
+                alertCustom("Selesaikan Misi 1 terlebih dahulu untuk membuka kunci Misi 2!");
+                return;
+            }
+            if(mNum === 3 && !gameState.unlockedMission3) {
+                sfx.wrong();
+                alertCustom("Selesaikan Misi 2 terlebih dahulu untuk membuka kunci Misi 3!");
+                return;
+            }
+            sfx.portal();
+            gameState.currentMission = mNum;
+            gameState.missionProgress = {
+                step: 1,
+                currentQuestionIndex: 0,
+                selectedAnswers: {},
+                savedQuestionIndex: 0
+            };
+            switchScene('scene-mission');
+            renderMissionStep();
+        }
+
+        function renderMissionStep() {
+            const m = missionsData[gameState.currentMission];
+            document.getElementById('mission-title').innerText = m.title;
+            const area = document.getElementById('mission-content-area');
+            const step = gameState.missionProgress.step;
+            
+            // Perbaiki tombol kembali ke peta agar selalu bisa ditekan
+            const backBtn = document.querySelector('button[onclick="backToMap()"]');
+            if(backBtn) {
+                backBtn.className = "bg-amber-500/20 border border-amber-400/60 text-amber-300 hover:bg-amber-500/30 px-4 py-2 rounded-xl text-xs font-display font-bold transition cursor-pointer relative z-50";
+            }
+
+            if(step === 1) {
+                // Step 1: Illustration Observation (Observe)
+                document.getElementById('mission-step-indicator').innerText = "TAHAP 1: OBSERVASI ILUSTRASI KASUS";
+                area.innerHTML = `
+                    <div class="text-center space-y-4">
+                        <div class="inline-block px-4 py-1.5 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">
+                            👀 AMATI PETUNJUK VISUAL DENGAN TELITI
+                        </div>
+                        <div class="relative rounded-2xl overflow-hidden border-4 border-amber-300 shadow-xl max-w-2xl mx-auto bg-slate-900">
+                            <img src="${m.illustration}" alt="Ilustrasi Kasus" class="w-full h-64 md:h-80 object-cover">
+                        </div>
+                        <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4 max-w-2xl mx-auto text-left flex items-start gap-3">
+                            <span class="text-3xl">${gameState.charIcon}</span>
+                            <div>
+                                <h4 class="font-display font-bold text-slate-800 text-sm">Detektif ${gameState.character} berkata:</h4>
+                                <p class="text-xs md:text-sm text-slate-600 mt-1">“Perhatikan ilustrasi di atas dengan saksama. Petunjuk apa yang kamu tangkap sebelum kita menyelidiki teks kasus ini?”</p>
+                            </div>
+                        </div>
+                        <button onclick="nextMissionStep()" class="fantasy-button px-8 py-3 rounded-xl text-white font-display font-bold text-base shadow-lg cursor-pointer">
+                            LANJUT KE DUGAAN AWAL <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                `;
+            } else if(step === 2) {
+                // Step 2: Prediction / Initial Question (KNOW & WANT TO KNOW merged)
+                document.getElementById('mission-step-indicator').innerText = "TAHAP 2: DUGAAN AWAL KASUS";
+                let predOpts = '';
+                m.predictionQ.options.forEach((opt, idx) => {
+                    predOpts += `
+                        <label class="flex items-center gap-3 p-4 bg-white border-2 border-amber-200 rounded-2xl cursor-pointer hover:border-amber-400 transition shadow-sm">
+                            <input type="radio" name="pred-opt" value="${idx}" class="w-5 h-5 text-amber-600">
+                            <span class="text-sm font-semibold text-slate-800">${opt.text}</span>
+                        </label>
+                    `;
+                });
+                area.innerHTML = `
+                    <div class="space-y-6 max-w-2xl mx-auto">
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center gap-3">
+                            <span class="text-3xl">${gameState.charIcon}</span>
+                            <div>
+                                <h4 class="font-display font-bold text-slate-800 text-sm">Catatan Detektif K & W</h4>
+                                <p class="text-xs text-slate-600">${m.predictionQ.text}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">${predOpts}</div>
+                        <div class="text-center">
+                            <button onclick="submitPredictionStep()" class="fantasy-button px-8 py-3 rounded-xl text-white font-display font-bold text-base shadow-lg cursor-pointer">
+                                SIMPAN DUGAAN & BACA TEKS <i class="fa-solid fa-book-open ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if(step === 3) {
+                // Step 3: Reading Text
+                document.getElementById('mission-step-indicator').innerText = "TAHAP 3: MEMBACA TEKS KASUS";
+                area.innerHTML = `
+                    <div class="space-y-6 max-w-3xl mx-auto">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-amber-600 bg-amber-100 px-3 py-1 rounded-full">ARSIP UTAMA KASUS</span>
+                            <h2 class="font-display text-2xl font-bold text-slate-800 mt-2">${m.readingTitle}</h2>
+                        </div>
+                        <div class="bg-amber-50/80 border-2 border-amber-300 rounded-3xl p-6 md:p-8 text-slate-800 text-sm md:text-base leading-relaxed space-y-4 shadow-inner">
+                            ${m.readingText}
+                        </div>
+                        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 flex items-center gap-3">
+                            <span class="text-3xl">💡</span>
+                            <p class="text-xs md:text-sm text-sky-900 font-medium">Baca dengan teliti setiap bagian informasi di atas agar kamu bisa menganalisis pertanyaan investigasi selanjutnya dengan benar!</p>
+                        </div>
+                        <div class="text-center">
+                            <button onclick="nextMissionStep()" class="fantasy-button px-10 py-4 rounded-2xl text-white font-display font-bold text-lg shadow-xl cursor-pointer">
+                                MULAI INVESTIGASI & PECAHKAN KASUS <i class="fa-solid fa-magnifying-glass ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if(step === 4) {
+                // Step 4: Questions (1 to 5)
+                const qIdx = gameState.missionProgress.currentQuestionIndex;
+                const totalQ = m.questions.length;
+                const qData = m.questions[qIdx];
+                document.getElementById('mission-step-indicator').innerText = `INVESTIGASI KASUS: SOAL ${qIdx + 1} DARI ${totalQ}`;
+
+                let qBody = '';
+                if(qData.type === 'multiple') {
+                    qData.options.forEach((opt, idx) => {
+                        qBody += `
+                            <label class="flex items-center gap-3 p-4 bg-white border-2 border-slate-200 rounded-2xl cursor-pointer hover:border-amber-400 transition shadow-sm">
+                                <input type="radio" name="q-ans" value="${idx}" class="w-5 h-5 text-amber-600">
+                                <span class="text-sm font-semibold text-slate-800">${opt}</span>
+                            </label>
+                        `;
+                    });
+                } else if(qData.type === 'complex') {
+                    qData.options.forEach((opt, idx) => {
+                        qBody += `
+                            <label class="flex items-center gap-3 p-4 bg-white border-2 border-slate-200 rounded-2xl cursor-pointer hover:border-amber-400 transition shadow-sm">
+                                <input type="checkbox" name="q-ans-complex" value="${idx}" class="w-5 h-5 text-amber-600 rounded">
+                                <span class="text-sm font-semibold text-slate-800">${opt}</span>
+                            </label>
+                        `;
+                    });
+                } else if(qData.type === 'matching') {
+                    qData.pairs.forEach((pair, idx) => {
+                        qBody += `
+                            <div class="p-3 bg-white border-2 border-slate-200 rounded-2xl flex flex-col md:flex-row justify-between items-center gap-3">
+                                <span class="text-xs font-bold text-slate-700">${pair.item}</span>
+                                <select name="match-${idx}" class="p-2 border-2 border-amber-300 rounded-xl text-xs font-semibold text-slate-800 bg-amber-50">
+                                    <option value="">-- Pilih Penilaian/Makna --</option>
+                                    ${qData.pairs.map((p, pIdx) => `<option value="${pIdx}">${p.match}</option>`).join('')}
+                                </select>
+                            </div>
+                        `;
+                    });
+                } else if(qData.type === 'ordering') {
+                    qData.steps.forEach((stepText, idx) => {
+                        qBody += `
+                            <div class="p-3 bg-white border-2 border-slate-200 rounded-2xl flex items-center justify-between gap-3">
+                                <span class="text-xs font-bold text-slate-800">${stepText}</span>
+                                <select name="order-${idx}" class="p-2 border-2 border-amber-300 rounded-xl text-xs font-semibold text-slate-800 bg-amber-50">
+                                    <option value="">Urutan ke-</option>
+                                    <option value="0">1</option>
+                                    <option value="1">2</option>
+                                    <option value="2">3</option>
+                                    <option value="3">4</option>
+                                </select>
+                            </div>
+                        `;
+                    });
+                }
+
+                area.innerHTML = `
+                    <div class="space-y-6 max-w-2xl mx-auto">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-amber-600 bg-amber-100 px-3 py-1 rounded-full">PERTANYAAN ANALISIS ${qIdx + 1}/${totalQ}</span>
+                            <button onclick="openReadingModal()" class="text-xs font-bold text-sky-700 bg-sky-100 px-3 py-1.5 rounded-xl hover:bg-sky-200 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-book-open"></i> Lihat Bacaan Lagi
+                            </button>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5">
+                            <h4 class="font-display font-bold text-slate-800 text-base md:text-lg">${qData.q}</h4>
+                        </div>
+                        <div class="space-y-3">${qBody}</div>
+                        <div class="text-center pt-2">
+                            <button onclick="submitAnswer(${qIdx})" class="fantasy-button px-10 py-3 rounded-xl text-white font-display font-bold text-base shadow-lg cursor-pointer">
+                                JAWAB & LANJUTKAN <i class="fa-solid fa-check ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if(step === 5) {
+                // Step 5: LEARNED (Refleksi Pembelajaran)
+                document.getElementById('mission-step-indicator').innerText = "TAHAP 4: LEARNED (APA YANG SUDAH KAMU PELAJARI?)";
+                area.innerHTML = `
+                    <div class="space-y-6 max-w-2xl mx-auto text-center">
+                        <div class="w-20 h-20 mx-auto bg-emerald-100 border-4 border-emerald-400 rounded-full flex items-center justify-center text-4xl text-emerald-600 shadow">
+                            ⭐
+                        </div>
+                        <h3 class="font-display text-2xl font-bold text-slate-800">Refleksi Pembelajaran Kasus</h3>
+                        <p class="text-xs md:text-sm text-slate-600">Seberapa paham kamu terhadap informasi dan nilai moral yang kamu temukan dalam kasus ini?</p>
+                        <div class="space-y-3 text-left">
+                            <label class="flex items-center gap-3 p-4 bg-white border-2 border-emerald-200 rounded-2xl cursor-pointer hover:border-emerald-400 transition shadow-sm">
+                                <input type="radio" name="learned-ref" value="1" class="w-5 h-5 text-emerald-600" checked>
+                                <span class="text-sm font-semibold text-slate-800">😊 Aku sudah sangat paham dan siap menjaga kelestarian alam!</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-4 bg-white border-2 border-emerald-200 rounded-2xl cursor-pointer hover:border-emerald-400 transition shadow-sm">
+                                <input type="radio" name="learned-ref" value="2" class="w-5 h-5 text-emerald-600">
+                                <span class="text-sm font-semibold text-slate-800">🙂 Aku cukup paham dengan materi bacaan ini.</span>
+                            </label>
+                        </div>
+                        <div class="pt-4">
+                            <button onclick="finishMissionProcess()" class="fantasy-button px-10 py-4 rounded-2xl text-white font-display font-bold text-lg shadow-xl cursor-pointer">
+                                SELESAIKAN MISI & KLAIM REWARD 🏆
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function nextMissionStep() {
+            sfx.click();
+            gameState.missionProgress.step++;
+            renderMissionStep();
+        }
+
+        function submitPredictionStep() {
+            const selected = document.querySelector('input[name="pred-opt"]:checked');
+            if(!selected) {
+                alertCustom("Mohon pilih prediksi dugaan awal terlebih dahulu!");
+                return;
+            }
+            sfx.success();
+            const m = missionsData[gameState.currentMission];
+            const chosenText = m.predictionQ.options[selected.value].text;
+            gameState.notebook.want.push(`Misi ${gameState.currentMission} (Dugaan): ${chosenText}`);
+            gameState.missionProgress.step = 3;
+            renderMissionStep();
+        }
+
+        function submitAnswer(qIdx) {
+            const m = missionsData[gameState.currentMission];
+            const qData = m.questions[qIdx];
+            let isCorrect = false;
+
+            if(qData.type === 'multiple') {
+                const sel = document.querySelector('input[name="q-ans"]:checked');
+                if(!sel) {
+                    alertCustom("Mohon pilih salah satu jawaban!");
+                    return;
+                }
+                if(parseInt(sel.value) === qData.answer) isCorrect = true;
+            } else if(qData.type === 'complex') {
+                const checked = document.querySelectorAll('input[name="q-ans-complex"]:checked');
+                if(checked.length === 0) {
+                    alertCustom("Mohon pilih setidaknya satu jawaban!");
+                    return;
+                }
+                const checkedVals = Array.from(checked).map(el => parseInt(el.value)).sort();
+                const expectedVals = [...qData.answer].sort();
+                if(checkedVals.length === expectedVals.length && checkedVals.every((v, i) => v === expectedVals[i])) {
+                    isCorrect = true;
+                }
+            } else if(qData.type === 'matching') {
+                let allMatchCorrect = true;
+                let hasEmptyMatch = false;
+                qData.pairs.forEach((pair, idx) => {
+                    const sel = document.querySelector(`select[name="match-${idx}"]`).value;
+                    if(sel === "") {
+                        hasEmptyMatch = true;
+                    } else {
+                        if (parseInt(sel) !== qData.answer[idx]) {
+                            allMatchCorrect = false;
+                        }
+                    }
+                });
+                if(hasEmptyMatch) {
+                    alertCustom("Mohon pilih pasangan untuk semua item!");
+                    return;
+                }
+                isCorrect = allMatchCorrect;
+            } else if(qData.type === 'ordering') {
+                let allOrderCorrect = true;
+                let hasEmpty = false;
+                const correctOrderMapping = []; 
+                qData.answer.forEach((stepIdx, correctOrder) => {
+                    correctOrderMapping[stepIdx] = correctOrder;
+                });
+                qData.steps.forEach((stepText, idx) => {
+                    const sel = document.querySelector(`select[name="order-${idx}"]`).value;
+                    if(sel === "") {
+                        hasEmpty = true;
+                    } else {
+                        if(parseInt(sel) !== correctOrderMapping[idx]) {
+                            allOrderCorrect = false;
+                        }
+                    }
+                });
+                if(hasEmpty) {
+                    alertCustom("Mohon pilih semua urutan!");
+                    return;
+                }
+                isCorrect = allOrderCorrect;
+            }
+
+            if(isCorrect) {
+                sfx.success();
+                gameState.score += 20;
+                gameState.stars = Math.min(5, gameState.stars + 1);
+                showFeedback(true, "Luar biasa! Analisismu sangat tepat.");
+            } else {
+                sfx.wrong();
+                showFeedback(false, "Kurang tepat! " + qData.explanation);
+            }
+        }
+
+        function showFeedback(isCorrect, msg) {
+            const modal = document.getElementById('feedback-modal');
+            const content = document.getElementById('feedback-modal-content');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-msg');
+
+            modal.classList.remove('hidden');
+            if(isCorrect) {
+                content.className = "fantasy-panel max-w-md w-full rounded-3xl p-6 md:p-8 shadow-2xl text-center relative border-4 border-emerald-400";
+                icon.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow bg-emerald-100 text-emerald-500 animate-breathe";
+                icon.innerHTML = "✅";
+                title.className = "font-display text-2xl font-bold mb-2 text-emerald-700";
+                title.innerText = "BENAR!";
+            } else {
+                content.className = "fantasy-panel max-w-md w-full rounded-3xl p-6 md:p-8 shadow-2xl text-center relative border-4 border-red-400";
+                icon.className = "w-20 h-20 mx-auto rounded-full flex items-center justify-center text-5xl mb-4 shadow bg-red-100 text-red-500 animate-breathe";
+                icon.innerHTML = "❌";
+                title.className = "font-display text-2xl font-bold mb-2 text-red-700";
+                title.innerText = "SALAH!";
+            }
+            msgEl.innerText = msg;
+        }
+
+        function closeFeedbackModal() {
+            sfx.click();
+            document.getElementById('feedback-modal').classList.add('hidden');
+            const m = missionsData[gameState.currentMission];
+            
+            gameState.missionProgress.currentQuestionIndex++;
+            if(gameState.missionProgress.currentQuestionIndex < m.questions.length) {
+                renderMissionStep();
+            } else {
+                // Done questions -> Proceed to Learned
+                gameState.notebook.learned.push(`Misi ${gameState.currentMission}: Menyelesaikan seluruh analisis kasus literasi dengan skor ${gameState.score}`);
+                gameState.missionProgress.step = 5;
+                renderMissionStep();
+            }
+        }
+
+        function finishMissionProcess() {
+            sfx.success();
+            // Unlock next mission
+            if(gameState.currentMission === 1) gameState.unlockedMission2 = true;
+            if(gameState.currentMission === 2) gameState.unlockedMission3 = true;
+
+            document.getElementById('reward-score').innerText = gameState.score;
+            document.getElementById('reflection-text').value = ''; // Clear text area for new mission
+            
+            let starsHtml = '';
+            for(let i=1; i<=5; i++) {
+                if(i <= gameState.stars) {
+                    starsHtml += '<i class="fa-solid fa-star"></i>';
+                } else {
+                    starsHtml += '<i class="fa-regular fa-star"></i>';
+                }
+            }
+            document.getElementById('reward-stars').innerHTML = starsHtml;
+            switchScene('scene-reward');
+        }
+
+        function proceedFromReward() {
+            sfx.click();
+            const reflection = document.getElementById('reflection-text').value.trim();
+            if(reflection) {
+                gameState.notebook.learned.push(`Refleksi Tertulis (Misi ${gameState.currentMission}): "${reflection}"`);
+            }
+            switchScene('scene-map');
+            updateMapNodes();
+        }
+
+        // --- NOTEBOOK & READING MODALS ---
+        function openNotebook() {
+            sfx.click();
+            document.getElementById('notebook-owner').innerText = `Pemilik: Detektif ${gameState.character} • ${gameState.playerClass}`;
+            
+            const knowList = document.getElementById('notebook-know-list');
+            knowList.innerHTML = gameState.notebook.know.length > 0 ? gameState.notebook.know.map(i => `<li>${i}</li>`).join('') : '<li>Belum ada catatan pengetahuan awal.</li>';
+
+            const wantList = document.getElementById('notebook-want-list');
+            wantList.innerHTML = gameState.notebook.want.length > 0 ? gameState.notebook.want.map(i => `<li>${i}</li>`).join('') : '<li>Belum ada pertanyaan awal tersimpan.</li>';
+
+            const learnedList = document.getElementById('notebook-learned-list');
+            learnedList.innerHTML = gameState.notebook.learned.length > 0 ? gameState.notebook.learned.map(i => `<li>${i}</li>`).join('') : '<li>Belum ada temuan investigasi tersimpan.</li>';
+
+            document.getElementById('notebook-modal').classList.remove('hidden');
+        }
+
+        function closeNotebook() {
+            sfx.click();
+            document.getElementById('notebook-modal').classList.add('hidden');
+        }
+
+        function openReadingModal() {
+            sfx.click();
+            const m = missionsData[gameState.currentMission];
+            document.getElementById('modal-reading-title').innerText = m.readingTitle;
+            document.getElementById('modal-reading-content').innerHTML = m.readingText;
+            document.getElementById('reading-modal').classList.remove('hidden');
+        }
+
+        function closeReadingModal() {
+            sfx.click();
+            document.getElementById('reading-modal').classList.add('hidden');
+        }
+
+        function selectEmoji(emoji, btn) {
+            sfx.click();
+            document.querySelectorAll('.emoji-btn').forEach(b => b.classList.remove('border-amber-500', 'scale-110', 'bg-amber-100'));
+            btn.classList.add('border-amber-500', 'scale-110', 'bg-amber-100');
+        }
+
+        function alertCustom(msg) {
+            alert(msg); // Fallback standard if custom modal is skipped
+        }
+
+        window.onload = function() {
+            document.getElementById('bgm').volume = 0.25;
+            document.getElementById('bgm').play().catch(e => {});
+        };
+    </script>
+</body>
+</html>
