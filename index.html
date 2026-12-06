@@ -1267,6 +1267,10 @@
                     </div>
                 `;
             }
+
+            // Setiap tahap/soal baru dimulai dari atas, agar posisi scroll
+            // dari halaman sebelumnya tidak terbawa ke halaman pilihan
+            document.getElementById('scene-mission').scrollTop = 0;
         }
 
         function nextMissionStep() {
